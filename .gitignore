@@ -1,0 +1,12 @@
+.qoder
+.vscode
+chunks_store/*
+Debug_logs/*
+extracted_texts/*
+flask_session/*
+Models/*
+Notes/*
+PDFs/*
+venv
+RAG_Chatbot_demo.mp4
+__pycache__/*
