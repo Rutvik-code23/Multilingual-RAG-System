@@ -28,7 +28,7 @@ class SpeechConverter:
                 raise FileNotFoundError(f"Local model folder not found: {model_path}")
             if model_type == 'whisper':
                 self.processors[lang] = WhisperProcessor.from_pretrained(str(model_path))
-                self.models[lang] = WhisperForConditionalGeneration.from_pretrained(str(model_path))
+                self.models[lang] = WhisperForConditionalGeneration.from_pretrained(str(model_path), torch_dtype=torch.float32)
             else:
                 self.processors[lang] = Wav2Vec2Processor.from_pretrained(str(model_path))
                 self.models[lang] = Wav2Vec2ForCTC.from_pretrained(str(model_path))
@@ -66,7 +66,7 @@ class SpeechConverter:
                 waveform = torch.nn.functional.pad(waveform, (0, 1600 - waveform.shape[1]))
             
             if model_type == 'whisper':
-                input_features = processor(waveform.squeeze().numpy(), sampling_rate=16000, return_tensors="pt").input_features.to(self.device)
+                input_features = processor(waveform.squeeze().numpy(), sampling_rate=16000, return_tensors="pt").input_features.to(self.device).to(torch.float32)
                 with torch.no_grad():
                     predicted_ids = model.generate(input_features)
                 transcription = processor.batch_decode(predicted_ids, skip_special_tokens=True)[0]
